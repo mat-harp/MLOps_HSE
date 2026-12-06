@@ -19,7 +19,7 @@ secretkeys.py
 data/
 
 # Model artifacts
-artifacts/*.pkl
+**/artifacts/*.pkl
 
 # System files
 .DS_Store
