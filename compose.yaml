@@ -1,0 +1,29 @@
+
+services:
+  train:
+    build:
+      context: .
+      dockerfile: Dockerfile.train
+    env_file:
+      - .env
+    environment:
+      S3_BUCKET: mlops26-course-bucket
+      S3_KEY: prepared/listings.csv
+      S3_ENDPOINT_URL: https://storage.yandexcloud.net
+    volumes:
+      - model_artifacts:/app/artifacts
+
+  api:
+    build:
+      context: .
+      dockerfile: Dockerfile.api
+    ports:
+      - "8000:8000"
+    volumes:
+      - model_artifacts:/app/artifacts
+    depends_on:
+      train:
+        condition: service_completed_successfully
+
+volumes:
+  model_artifacts:
