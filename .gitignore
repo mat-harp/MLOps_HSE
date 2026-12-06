@@ -1,0 +1,26 @@
+# Python
+__pycache__/
+*.py[cod]
+
+# Virtual environments
+.venv/
+venv/
+env/
+
+# Jupyter
+.ipynb_checkpoints/
+
+# Secrets
+.env
+.env.*
+secretkeys.py
+
+# Local data
+data/
+
+# Model artifacts
+artifacts/*.pkl
+
+# System files
+.DS_Store
+Thumbs.db
