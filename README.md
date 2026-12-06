@@ -11,7 +11,6 @@ MLOps_HW1/
 ├── src/
 │   ├── train.py
 │   └── api.py
-├── artifacts/
 ├── Dockerfile.train
 ├── Dockerfile.api
 ├── compose.yaml
