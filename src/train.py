@@ -19,8 +19,6 @@ S3_BUCKET = os.getenv("S3_BUCKET", "mlops26-course-bucket")
 S3_KEY = os.getenv("S3_KEY", "prepared/listings.csv")
 
 ARTIFACTS_DIR = Path("/app/artifacts")
-ARTIFACTS_DIR.mkdir(parents=True, exist_ok=True)
-
 MODEL_PATH = ARTIFACTS_DIR / "model.pkl"
 
 
@@ -41,9 +39,10 @@ def load_data():
     return pd.read_csv(response["Body"])
 
 
-def main():
-    df = load_data()
+def prepare_training_data(df):
+    """Подготавливает обучающую выборку."""
 
+    df = df.copy()
     df["snapshot_date"] = pd.to_datetime(df["snapshot_date"])
 
     train_df = df[df["snapshot_date"].dt.month == 3].copy()
@@ -56,6 +55,18 @@ def main():
 
     X_train = train_full.drop(columns=drop_columns)
     y_train = train_full[target]
+
+    return X_train, y_train
+
+
+def create_pipeline(
+    X_train,
+    n_estimators=200,
+    max_depth=None,
+    min_samples_leaf=1,
+    max_features=1.0,
+):
+    """Создаёт Pipeline с предобработкой и Random Forest."""
 
     numeric_features = X_train.select_dtypes(
         include=np.number
@@ -83,19 +94,39 @@ def main():
     model = Pipeline(steps=[
         ("preprocessor", preprocessor),
         ("model", RandomForestRegressor(
-            n_estimators=200,
+            n_estimators=n_estimators,
+            max_depth=max_depth,
+            min_samples_leaf=min_samples_leaf,
+            max_features=max_features,
             random_state=42,
             n_jobs=-1,
         )),
     ])
 
-    model.fit(X_train, y_train)
+    return model
 
-    with open(MODEL_PATH, "wb") as file:
+
+def save_model(model, path=MODEL_PATH):
+    """Сохраняет обученный Pipeline."""
+    path = Path(path)
+    path.parent.mkdir(parents=True, exist_ok=True)
+
+    with open(path, "wb") as file:
         pickle.dump(model, file)
 
+
+def main():
+    df = load_data()
+
+    X_train, y_train = prepare_training_data(df)
+
+    model = create_pipeline(X_train)
+    model.fit(X_train, y_train)
+
+    save_model(model, MODEL_PATH)
+
     print(f"Модель сохранена: {MODEL_PATH}")
-    print(f"Количество обучающих строк: {len(train_full)}")
+    print(f"Количество обучающих строк: {len(X_train)}")
 
 
 if __name__ == "__main__":

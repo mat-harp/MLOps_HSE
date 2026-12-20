@@ -8,11 +8,6 @@ from pydantic import BaseModel
 
 MODEL_PATH = Path("/app/artifacts/model.pkl")
 
-with open(MODEL_PATH, "rb") as file:
-    model = pickle.load(file)
-
-app = FastAPI(title="Airbnb Price Prediction API")
-
 
 class Listing(BaseModel):
     latitude: float
@@ -27,14 +22,39 @@ class Listing(BaseModel):
     room_type: str
 
 
-@app.get("/health")
-def health():
-    return {"status": "ok"}
+def load_model():
+    """Загружает обученную модель из файла."""
+    with open(MODEL_PATH, "rb") as file:
+        return pickle.load(file)
 
 
-@app.post("/predict")
-def predict(listing: Listing):
-    data = pd.DataFrame([listing.model_dump()])
-    prediction = model.predict(data)[0]
+def create_app(model=None):
+    """Создаёт FastAPI-приложение."""
+    app = FastAPI(title="Airbnb Price Prediction API")
 
-    return {"predicted_price": round(float(prediction), 2)}
+    if model is None:
+        model = load_model()
+
+    @app.get("/health")
+    def health():
+        return {"status": "ok"}
+
+    @app.post("/predict")
+    def predict(listing: Listing):
+        data = pd.DataFrame([listing.model_dump()])
+        prediction = model.predict(data)[0]
+
+        return {"predicted_price": round(float(prediction), 2)}
+
+    return app
+
+
+#app = create_app()
+
+app = None
+
+
+def initialize_app():
+    global app
+    app = create_app()
+    return app
