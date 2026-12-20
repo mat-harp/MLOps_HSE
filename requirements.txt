@@ -1,0 +1,12 @@
+pandas
+numpy
+scikit-learn==1.6.1
+boto3
+fastapi
+uvicorn
+python-dotenv
+pytest
+httpx
+mlflow
+streamlit
+matplotlib
